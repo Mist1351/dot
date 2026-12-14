@@ -12,45 +12,46 @@ function M.setup()
 	local c
 	if is_dark then
 		c = {
-			bg = "#080808",
-			fg = "#b0b0b0",
+			bg = "#161616",
+			fg = "#bcbcbc",
 			fg_bright = "#dadada",
-			comment = "#707070",
-			ui_grey = "#1c1c1c",
+			comment = "#808080",
+			ui_grey = "#1f1f1f",
 			ui_black = "#303030",
-			line_nr = "#585858",
+			line_nr = "#6c6c6c",
 			cursor_fg = "#eeeeee",
-			cursor_bg = "#303030",
-			visual = "#ffaf00",
-			visual_bg = "#000000",
-			search = "#00afff",
-			inc = "#ffaf00",
-			cur_srch = "#ff5fff",
-			match = "#ffaf00", -- "#ff00af"
-			match_fg = "#000000",
-			match_bg = "#d787d7",
-			cursor_block = "#eeeeee",
-			error = "#ff005f",
-			todo = "#00ffaf",
-			diff_add = "#00af00",
-			diff_chg = "#87afd7",
-			diff_del = "#d75f5f",
-			diff_txt = "#d787d7",
-			spell_bad = "#d7005f",
-			spell_cap = "#0087d7",
-			spell_loc = "#d787d7",
-			spell_rar = "#00afaf",
-			lime_fg = "#000000",
-			lime_bg = "#afff00",
-			pmenu_fg = "#000000",
-			pmenu_bg = "#a8a8a8",
-			pmenu_sel = "#dadada",
-			pmenu_match = "#d7005f",
-			status_fg = "#eeeeee",
-			status_bg = "#222222",
-			indent = "#1c1c1c",
-			indent_active = "#5c5c5c",
-			tab_bg = "#1c1c1c", -- "#060606"
+			cursor_bg = "#262626",
+			visual = "#d7af5f", -- приглушённый янтарь вместо #ffaf00
+			visual_bg = "#161616",
+			search = "#5fafd7",
+			inc = "#d7af5f",
+			cur_srch = "#d787d7",
+			match = "#d7af5f",
+			match_fg = "#161616",
+			match_bg = "#af87af",
+			cursor_block = "#d0d0d0",
+			error = "#ff5f87",
+			todo = "#5fd7af",
+			diff_add = "#5faf5f",
+			diff_chg = "#8787af",
+			diff_del = "#af5f5f",
+			diff_txt = "#af87af",
+			spell_bad = "#ff5f87",
+			spell_cap = "#5fafd7",
+			spell_loc = "#af87d7",
+			spell_rar = "#5fafaf",
+			lime_fg = "#161616",
+			lime_bg = "#afd75f",
+			pmenu_fg = "#b2b2b2",
+			pmenu_bg = "#262626",
+			pmenu_sel = "#444444",
+			pmenu_sel_fg = "#eeeeee",
+			pmenu_match = "#ff87af",
+			status_fg = "#dadada",
+			status_bg = "#2a2a2a",
+			indent = "#222222",
+			indent_active = "#4e4e4e",
+			tab_bg = "#0f0f0f",
 		}
 	else
 		c = {
@@ -87,6 +88,7 @@ function M.setup()
 			pmenu_fg = "#000000",
 			pmenu_bg = "#a8a8a8",
 			pmenu_sel = "#000000",
+			pmenu_sel_fg = "#e7e7e7",
 			pmenu_match = "#d70000",
 			status_fg = "#000000",
 			status_bg = "#dadada",
@@ -158,10 +160,10 @@ function M.setup()
 	hi("PmenuExtra", { fg = c.pmenu_fg, bg = c.pmenu_bg })
 	hi("PmenuKind", { fg = c.pmenu_fg, bg = c.pmenu_bg, gui = "bold" })
 	hi("PmenuSbar", { fg = c.comment, bg = c.line_nr })
-	hi("PmenuSel", { fg = c.bg, bg = c.pmenu_sel })
+	hi("PmenuSel", { fg = c.pmenu_sel_fg, bg = c.pmenu_sel })
 	hi("PmenuMatchSel", { fg = c.pmenu_match, bg = c.pmenu_sel, gui = "bold" })
-	hi("PmenuExtraSel", { fg = c.bg, bg = c.pmenu_sel })
-	hi("PmenuKindSel", { fg = c.bg, bg = c.pmenu_sel, gui = "bold" })
+	hi("PmenuExtraSel", { fg = c.pmenu_sel_fg, bg = c.pmenu_sel })
+	hi("PmenuKindSel", { fg = c.pmenu_sel_fg, bg = c.pmenu_sel, gui = "bold" })
 	hi("PmenuThumb", { fg = c.fg, bg = c.fg })
 
 	-- StatusLine / TabLine
@@ -741,7 +743,7 @@ function M.setup()
 
 	-- Terminal colors
 	if is_dark then
-		vim.g.terminal_color_0 = "#000000"
+		vim.g.terminal_color_0 = "#161616"
 		vim.g.terminal_color_1 = "#d7005f"
 		vim.g.terminal_color_2 = "#00af5f"
 		vim.g.terminal_color_3 = "#d78700"
@@ -756,7 +758,7 @@ function M.setup()
 		vim.g.terminal_color_12 = "#5fafff"
 		vim.g.terminal_color_13 = "#ff87ff"
 		vim.g.terminal_color_14 = "#00d7d7"
-		vim.g.terminal_color_15 = "#ffffff"
+		vim.g.terminal_color_15 = "#eeeeee"
 	else
 		vim.g.terminal_color_0 = "#000000"
 		vim.g.terminal_color_1 = "#af0000"

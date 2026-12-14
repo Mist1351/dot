@@ -16,6 +16,7 @@ end
 
 vim.o.laststatus = 2
 vim.o.statusline = "%<%f %h%m%r%=%{v:lua.sel_count()}%-14.(%l,%c%V%) %P"
+vim.o.winborder = "single" -- "single" | "double" | "rounded" | "solid" | "shadow"
 
 -- options
 for k, v in pairs({
@@ -25,6 +26,7 @@ for k, v in pairs({
 	signcolumn = "yes",
 	scrolloff = 8,
 	wrap = false,
+	colorcolumn = "120",
 
 	expandtab = true,
 	shiftwidth = 4,
@@ -260,6 +262,8 @@ vim.diagnostic.config({
 	float = { border = "single", source = true },
 })
 
+local inlay_hint_fts = { rust = true }
+
 vim.api.nvim_create_autocmd("LspAttach", {
 	group = vim.api.nvim_create_augroup("UserLspKeys", { clear = true }),
 	callback = function(ev)
@@ -267,6 +271,15 @@ vim.api.nvim_create_autocmd("LspAttach", {
 		map("n", "gD", vim.lsp.buf.declaration, { buffer = ev.buf, desc = "Declaration" })
 		map("n", "<leader>cr", vim.lsp.buf.rename, { buffer = ev.buf, desc = "Rename symbol" })
 		map("n", "<leader>ca", vim.lsp.buf.code_action, { buffer = ev.buf, desc = "Code action" })
+
+		local client = vim.lsp.get_client_by_id(ev.data.client_id)
+		if client and client:supports_method("textDocument/inlayHint") and inlay_hint_fts[vim.bo[ev.buf].filetype] then
+			vim.lsp.inlay_hint.enable(true, { bufnr = ev.buf })
+		end
+
+		map("n", "<leader>ch", function()
+			vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled({ bufnr = ev.buf }), { bufnr = ev.buf })
+		end, { buffer = ev.buf, desc = "Toggle inlay hints" })
 	end,
 })
 
@@ -402,9 +415,7 @@ require("pack_list").pack_list({
 			mappings = { start = "gl", start_with_preview = "gL" },
 		},
 	},
-	-- {
-	-- 	"nvim-mini/mini.ai",
-	-- },
+	-- { "nvim-mini/mini.ai", },
 	{
 		"stevearc/conform.nvim",
 		opts = {
@@ -414,9 +425,12 @@ require("pack_list").pack_list({
 				kotlin = { "ktlint", lsp_format = "prefer" },
 				sh = { "shfmt" },
 				json = { "jq" },
+				c = { lsp_format = "never" },
+				cpp = { lsp_format = "never" },
 			},
 			formatters = {
 				gdscript_formatter = {
+					-- https://github.com/GDQuest/GDScript-formatter
 					command = "gdscript-formatter",
 					args = {},
 					stdin = true,
@@ -472,7 +486,16 @@ require("pack_list").pack_list({
 		"neovim/nvim-lspconfig",
 		module = false,
 		config = function()
-			vim.lsp.enable({ "lua_ls", "gdscript", "gdck", "kotlin_lsp", "bashls", "rust_analyzer", "marksman" })
+			vim.lsp.enable({
+				"lua_ls",
+				"gdscript",
+				"gdck",
+				"kotlin_lsp",
+				"bashls",
+				"rust_analyzer",
+				"marksman",
+				"clangd",
+			})
 			vim.lsp.config("lua_ls", {
 				settings = { Lua = { runtime = { version = "LuaJIT" } } },
 			})
@@ -493,7 +516,21 @@ require("pack_list").pack_list({
 				settings = {
 					["rust-analyzer"] = {
 						check = { command = "clippy" },
+						inlayHints = {
+							parameterHints = { enable = true },
+							typeHints = { enable = true },
+							chainingHints = { enable = true },
+						},
 					},
+				},
+			})
+			vim.lsp.config("clangd", {
+				cmd = {
+					"clangd",
+					"--background-index",
+					"--clang-tidy",
+					"--header-insertion=iwyu",
+					"--completion-style=detailed",
 				},
 			})
 		end,
@@ -685,8 +722,8 @@ require("pack_list").pack_list({
 					if not pcall(vim.treesitter.start, ev.buf) then
 						return
 					end
-					local win = vim.fn.bufwinid(ev.buf)
-					if win ~= -1 then
+					local win = vim.api.nvim_get_current_win()
+					if vim.api.nvim_win_get_buf(win) == ev.buf then
 						vim.wo[win][0].foldmethod = "expr"
 						vim.wo[win][0].foldexpr = "v:lua.vim.treesitter.foldexpr()"
 						vim.wo[win][0].foldlevel = 99
@@ -733,8 +770,59 @@ require("pack_list").pack_list({
 			org_default_notes_file = "~/org/refile.org",
 		},
 	},
+	{ "MeanderingProgrammer/render-markdown.nvim" },
 	{
-		"MeanderingProgrammer/render-markdown.nvim",
+		"folke/zen-mode.nvim",
+		opts = {
+			window = {
+				width = 120,
+				options = {
+					number = true,
+					relativenumber = true,
+					signcolumn = "yes",
+					cursorline = true,
+				},
+			},
+		},
+		config = function(diagram)
+			map("n", "<leader>z", "<cmd>ZenMode<cr>", { desc = "Zen Mode" })
+		end,
+	},
+	{
+		"chentoast/marks.nvim",
+		opts = {
+			default_mappings = true,
+			sign_priority = { lower = 10, upper = 15, builtin = 8, bookmark = 20 },
+			builtin_marks = { ".", "<", ">", "^" },
+			bookmark_0 = {
+				sign = "⚑",
+				virt_text = "main",
+				annotate = false,
+			},
+			bookmark_1 = {
+				sign = "⚑",
+				virt_text = "error",
+				annotate = false,
+			},
+		},
+		-- mx              Set mark x
+		-- m,              Set the next available alphabetical (lowercase) mark
+		-- m;              Toggle the next available mark at the current line
+		-- dmx             Delete mark x
+		-- dm-             Delete all marks on the current line
+		-- dm<space>       Delete all marks in the current buffer
+		-- m]              Move to next mark
+		-- m[              Move to previous mark
+		-- m:              Preview mark. This will prompt you for a specific mark to
+		--                 preview; press <cr> to preview the next mark.
+		--
+		-- m[0-9]          Add a bookmark from bookmark group[0-9].
+		-- dm[0-9]         Delete all bookmarks from bookmark group[0-9].
+		-- m}              Move to the next bookmark having the same type as the bookmark under
+		--                 the cursor. Works across buffers.
+		-- m{              Move to the previous bookmark having the same type as the bookmark under
+		--                 the cursor. Works across buffers.
+		-- dm=             Delete the bookmark under the cursor
 	},
 })
 
